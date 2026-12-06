@@ -23,26 +23,34 @@ jobs:
       - uses: actions/checkout@v7
       - uses: lace-cloud/registry-publish@v1
         with:
-          token: ${{ secrets.LACE_TOKEN }}
+          organization: acme
 ```
 
 Pair it with [`lace-cloud/registry-check`](https://github.com/lace-cloud/registry-check)
 on pull requests.
 
-## The token
+## No secret: a trusted CI origin
 
-`LACE_TOKEN` is a Lace service token. Mint it in the Lace portal and store it
-as a repository secret named `LACE_TOKEN`. When you mint it, name this
-repository and the branch `publish.yml` runs on: a publish from any other
-repository or branch is refused. The token's scope picks where the artifacts
-go:
+The action holds no Lace credential. Each publish carries the job's own GitHub
+Actions ID token, and Lace admits it once your organization registered the job
+as a trusted CI origin: this repository (by its GitHub id, so a rename keeps
+publishing), the branch `publish.yml` runs on, the workflow, and the GitHub
+environment when you name one. A publish from any other repository, branch or
+workflow, or from a pull request, is refused.
 
-| Scope | Destination |
+The first run presents itself: its publish is refused, and the job presents
+its ID token to the organization `organization` names, which records that
+whoever runs it controls the repository and grants nothing. An admin of that
+organization then registers the origin in its settings (Trusted CI origins),
+choosing where its artifacts go, and the next run publishes:
+
+| Registry | Destination |
 |---|---|
-| `registry:publish:org` | your organization's private registry |
-| `registry:publish` | the public registry, under your organization's own slug (each manifest's `author` is that slug) |
+| The organization's own | your organization's private registry |
+| Public | the public registry, under your organization's own slug (each manifest's `author` is that slug) |
 
-Any organization publishes from its own repository with these same two files.
+One repository is registered by one organization. Any organization publishes
+from its own repository with these same two files.
 
 ## What it does
 
@@ -65,7 +73,7 @@ A push that creates a branch publishes every manifest in the repository.
 
 | Input | Default | |
 |---|---|---|
-| `token` | required | The Lace service token. |
+| `organization` | empty | The organization the artifacts are published under, which a first run presents the job to. |
 | `api-url` | `https://lace.cloud` | The Lace API to publish to. |
 | `path` | empty | One manifest directory to publish instead of the changed ones. |
 
@@ -82,16 +90,17 @@ on:
 # ...
       - uses: lace-cloud/registry-publish@v1
         with:
-          token: ${{ secrets.LACE_TOKEN }}
+          organization: acme
           path: ${{ inputs.path }}
 ```
 
 ## Requirements
 
 - The action runs on `push` or `workflow_dispatch` and refuses every other
-  event. A `pull_request` token cannot publish by design.
-- `id-token: write`: every publish, on every axis, is verified by the GitHub
-  OIDC token of the job that runs it.
+  event. A `pull_request` run cannot publish by design.
+- `id-token: write`: every publish, on every axis, is the job's own GitHub
+  OIDC token, its one credential. A run of the `workflow_dispatch` above runs
+  on the branch it is dispatched from, which must be the origin's branch.
 - The checkout is the commit that triggered the run. The action refuses a
   checkout with `ref:` set to another commit, because the tree it would
   publish is not the tree the run's identity names. It fetches the commit the

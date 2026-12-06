@@ -5,8 +5,12 @@
 # tree, any other axis is registered by its manifest alone. Re-publishing
 # unchanged content reports `unchanged`, so a re-run is safe.
 #
+# No Lace credential: each publish carries the job's own GitHub Actions ID
+# token, which Lace admits once an organization registered the job's
+# repository, ref and workflow as a trusted CI origin.
+#
 # Inputs, from the action's env (action.yml maps them):
-#   LACE_TOKEN      the Lace service token; read by the lace CLI
+#   LACE_ORGANIZATION  the organization to publish under, or empty; read by the lace CLI
 #   LACE_AUTH_URL   the Lace API to publish to; read by the lace CLI
 #   INPUT_PATH      one manifest directory to publish, instead of the changed ones
 #   EVENT_NAME, CREATED, BEFORE, GITHUB_SHA   the triggering event
@@ -29,12 +33,8 @@ fail() {
   exit 1
 }
 
-if [ -z "${LACE_TOKEN:-}" ]; then
-  fail "no token. Pass a Lace service token: with: token: \${{ secrets.LACE_TOKEN }}. Mint one in the Lace portal and store it as the LACE_TOKEN repository secret."
-fi
-
-# A pull_request token is refused at publish by design: that workflow can
-# run a contributor's code, and its token must not be able to publish.
+# A pull_request run is refused at publish by design: that workflow can run
+# a contributor's code, and its ID token must not be able to publish.
 case "${EVENT_NAME:-}" in
   push | workflow_dispatch) ;;
   *) fail "this action runs on push or workflow_dispatch, not ${EVENT_NAME:-an unknown event}. A pull_request token cannot publish by design; use lace-cloud/registry-check on pull requests." ;;

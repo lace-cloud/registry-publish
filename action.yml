@@ -6,11 +6,13 @@ branding:
   color: blue
 
 inputs:
-  token:
+  organization:
     description: >-
-      A Lace service token that may publish into the Lace Registry. Mint it
-      in the Lace portal and pass it from a repository secret.
-    required: true
+      The Lace organization (its slug) the artifacts are published under. A
+      publish from a job no organization registered as a trusted CI origin
+      presents the job to it, for an admin to register.
+    required: false
+    default: ''
   api-url:
     description: The Lace API the artifacts are published to.
     required: false
@@ -27,7 +29,7 @@ runs:
   steps:
     - shell: bash
       env:
-        LACE_TOKEN: ${{ inputs.token }}
+        LACE_ORGANIZATION: ${{ inputs.organization }}
         LACE_AUTH_URL: ${{ inputs.api-url }}
         INPUT_PATH: ${{ inputs.path }}
         EVENT_NAME: ${{ github.event_name }}
