@@ -5,9 +5,13 @@
 # tree, any other axis is registered by its manifest alone. Re-publishing
 # unchanged content reports `unchanged`, so a re-run is safe.
 #
-# No Lace credential: each publish carries the job's own GitHub Actions ID
+# No Lace credential: each publish, and a module's `lace module validate
+# --view publication` before it, carries the job's own GitHub Actions ID
 # token, which Lace admits once an organization registered the job's
-# repository, ref and workflow as a trusted CI origin.
+# repository, ref, workflow and, where named, environment as a trusted CI
+# origin. Whichever of the two Lace refuses first for a job no registered
+# origin admits presents the job to LACE_ORGANIZATION, for an admin to
+# register; the job's next run then publishes.
 #
 # Inputs, from the action's env (action.yml maps them):
 #   LACE_ORGANIZATION  the organization to publish under, or empty; read by the lace CLI

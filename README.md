@@ -31,23 +31,27 @@ on pull requests.
 
 ## No secret: a trusted CI origin
 
-The action holds no Lace credential. Each publish carries the job's own GitHub
-Actions ID token, and Lace admits it once your organization registered the job
-as a trusted CI origin: this repository (by its GitHub id, so a rename keeps
-publishing), the branch `publish.yml` runs on, the workflow, and the GitHub
-environment when you name one. A publish from any other repository, branch or
-workflow, or from a pull request, is refused.
+The action holds no Lace credential. Each publish, and the validation of a
+module before it, carries the job's own GitHub Actions ID token, and Lace
+admits it once your organization registered the job as a trusted CI origin:
+this repository (by its GitHub id, so a rename keeps publishing), the branch
+`publish.yml` runs on, the workflow, and the GitHub environment when you name
+one. A publish from any other repository, branch, workflow or environment, or
+from a pull request, is refused.
 
-The first run presents itself: its publish is refused, and the job presents
-its ID token to the organization `organization` names, which records that
-whoever runs it controls the repository and grants nothing. An admin of that
+The first run presents itself: it is refused, and the job presents its ID
+token to the organization `organization` names, which records that whoever
+runs it controls the repository and grants nothing. A run on another branch,
+workflow or environment presents its own origin the same way. An admin of that
 organization then registers the origin in its settings (Trusted CI origins),
-choosing where its artifacts go, and the next run publishes:
+choosing who sees what it publishes in the Registry, and you run the job again
+to publish; later runs publish with no further step. The admin can change that
+for a registered origin there too, without removing it:
 
-| Registry | Destination |
+| Grant | What it publishes |
 |---|---|
-| The organization's own | your organization's private registry |
-| Public | the public registry, under your organization's own slug (each manifest's `author` is that slug) |
+| Private (`registry:publish:org`) | private releases, which only your organization's members see |
+| Public (`registry:publish`) | public releases, under your organization's own slug (each manifest's `author` is that slug) |
 
 One repository is registered by one organization. Any organization publishes
 from its own repository with these same two files.

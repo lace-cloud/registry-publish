@@ -9,8 +9,8 @@ inputs:
   organization:
     description: >-
       The Lace organization (its slug) the artifacts are published under. A
-      publish from a job no organization registered as a trusted CI origin
-      presents the job to it, for an admin to register.
+      job no registered trusted CI origin admits presents itself to it, for an
+      admin to register.
     required: false
     default: ''
   api-url:
